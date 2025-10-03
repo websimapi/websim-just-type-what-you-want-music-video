@@ -38,7 +38,7 @@ const TypedText = ({ text, startFrame, speed = 2 }) => {
 const BackgroundShader = () => {
   const frame = useCurrentFrame();
   const { width, height } = useVideoConfig();
-  const turbulence = interpolate(frame, [0, 3600], [5e-3, 0.02], {
+  const turbulence = interpolate(frame, [0, 3600], [2e-3, 8e-3], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp"
   });
@@ -61,7 +61,7 @@ const BackgroundShader = () => {
             {
               type: "fractalNoise",
               baseFrequency: `${turbulence}`,
-              numOctaves: "3",
+              numOctaves: "4",
               seed: 1,
               result: "turbulence"
             },
@@ -90,7 +90,7 @@ const BackgroundShader = () => {
               columnNumber: 13
             }
           ),
-          /* @__PURE__ */ jsxDEV("feDisplacementMap", { in: "SourceGraphic", in2: "turbulence", scale: 60 + Math.sin(frame / 40) * 20, xChannelSelector: "R", yChannelSelector: "G", result: "displaced" }, void 0, false, {
+          /* @__PURE__ */ jsxDEV("feDisplacementMap", { in: "SourceGraphic", in2: "turbulence", scale: 30 + Math.sin(frame / 80) * 10, xChannelSelector: "R", yChannelSelector: "G", result: "displaced" }, void 0, false, {
             fileName: "<stdin>",
             lineNumber: 81,
             columnNumber: 13
@@ -264,19 +264,19 @@ const ImageSlide = ({ word, imageSrc }) => {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp"
   });
-  const turbulence = interpolate(frame, [0, 90], [2e-3, 5e-3], {
+  const turbulence = interpolate(frame, [0, 90], [1e-3, 4e-3], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp"
   });
   return /* @__PURE__ */ jsxDEV(AbsoluteFill, { children: [
     /* @__PURE__ */ jsxDEV("svg", { width: "100%", height: "100%", children: [
       /* @__PURE__ */ jsxDEV("defs", { children: /* @__PURE__ */ jsxDEV("filter", { id: `image-shader-${word}`, children: [
-        /* @__PURE__ */ jsxDEV("feTurbulence", { type: "fractalNoise", baseFrequency: turbulence, numOctaves: "2", seed: word.length, result: "turbulence" }, void 0, false, {
+        /* @__PURE__ */ jsxDEV("feTurbulence", { type: "fractalNoise", baseFrequency: turbulence, numOctaves: "3", seed: word.length, result: "turbulence" }, void 0, false, {
           fileName: "<stdin>",
           lineNumber: 209,
           columnNumber: 13
         }),
-        /* @__PURE__ */ jsxDEV("feDisplacementMap", { in: "SourceGraphic", in2: "turbulence", scale: 15 + Math.sin(frame / 15) * 5, xChannelSelector: "R", yChannelSelector: "G" }, void 0, false, {
+        /* @__PURE__ */ jsxDEV("feDisplacementMap", { in: "SourceGraphic", in2: "turbulence", scale: 10 + Math.sin(frame / 30) * 4, xChannelSelector: "R", yChannelSelector: "G" }, void 0, false, {
           fileName: "<stdin>",
           lineNumber: 210,
           columnNumber: 13
