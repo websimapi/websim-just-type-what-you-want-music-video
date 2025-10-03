@@ -147,7 +147,7 @@ const BackgroundShader = () => {
 const AudioVisualizer = ({ audioSrc }) => {
   const { width, height } = useVideoConfig();
   const audioData = useAudioData(audioSrc);
-  if (!audioData) {
+  if (!audioData || !audioData.frequencyData) {
     return null;
   }
   const numBars = 64;
