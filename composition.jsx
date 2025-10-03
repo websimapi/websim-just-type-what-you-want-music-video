@@ -152,7 +152,7 @@ const AudioVisualizer = ({ audioSrc }) => {
   }
   const numBars = 64;
   const barWidth = width / numBars;
-  const allCaps = [...audioData].map((d) => Math.abs(d));
+  const allCaps = audioData.frequencyData;
   const bars = [];
   for (let i = 0; i < numBars; i++) {
     const start = Math.floor(i * allCaps.length / numBars);
