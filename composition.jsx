@@ -38,18 +38,16 @@ const TypedText = ({ text, startFrame, speed = 2 }) => {
 const BackgroundShader = () => {
   const frame = useCurrentFrame();
   const { width, height } = useVideoConfig();
-  const turbulence = interpolate(frame, [0, 3600], [5e-3, 0.05], {
+  const turbulence = interpolate(frame, [0, 3600], [5e-3, 0.02], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp"
   });
-  const rotation = interpolate(frame, [0, 3600], [0, 720]);
-  const scale = 1.5 + Math.sin(frame / 50) * 0.5;
-  const r1 = 0.3 + Math.sin(frame / 60) * 0.2;
-  const g2 = 0.5 + Math.cos(frame / 90) * 0.2;
-  const b3 = 0.7 + Math.sin(frame / 120) * 0.2;
-  const r2 = 0.3 + Math.cos(frame / 70) * 0.2;
-  const g3 = 0.2 + Math.sin(frame / 80) * 0.2;
-  return /* @__PURE__ */ jsxDEV(AbsoluteFill, { style: { transform: `scale(2)`, opacity: 0.7 }, children: /* @__PURE__ */ jsxDEV(
+  const lightAzimuth = 200 + Math.sin(frame / 120) * 40;
+  const lightElevation = 40 + Math.cos(frame / 150) * 20;
+  const r1 = 0.4 + Math.sin(frame / 80) * 0.15;
+  const g2 = 0.6 + Math.cos(frame / 110) * 0.15;
+  const b3 = 0.8 + Math.sin(frame / 140) * 0.15;
+  return /* @__PURE__ */ jsxDEV(AbsoluteFill, { style: { transform: `scale(1.5)`, opacity: 0.8 }, children: /* @__PURE__ */ jsxDEV(
     "svg",
     {
       width,
@@ -57,13 +55,13 @@ const BackgroundShader = () => {
       viewBox: `0 0 ${width} ${height}`,
       style: { position: "absolute", top: 0, left: 0, width: "100%", height: "100%" },
       children: [
-        /* @__PURE__ */ jsxDEV("defs", { children: /* @__PURE__ */ jsxDEV("filter", { id: "shader-water", children: [
+        /* @__PURE__ */ jsxDEV("defs", { children: /* @__PURE__ */ jsxDEV("filter", { id: "shader-water-detailed", children: [
           /* @__PURE__ */ jsxDEV(
             "feTurbulence",
             {
               type: "fractalNoise",
               baseFrequency: `${turbulence}`,
-              numOctaves: "4",
+              numOctaves: "3",
               seed: 1,
               result: "turbulence"
             },
@@ -71,7 +69,7 @@ const BackgroundShader = () => {
             false,
             {
               fileName: "<stdin>",
-              lineNumber: 65,
+              lineNumber: 64,
               columnNumber: 13
             }
           ),
@@ -79,10 +77,10 @@ const BackgroundShader = () => {
             "feTurbulence",
             {
               type: "fractalNoise",
-              baseFrequency: `${turbulence * 1.5}`,
-              numOctaves: "3",
+              baseFrequency: `${turbulence * 4}`,
+              numOctaves: "2",
               seed: 10,
-              result: "turbulence2"
+              result: "fine_turbulence"
             },
             void 0,
             false,
@@ -92,52 +90,75 @@ const BackgroundShader = () => {
               columnNumber: 13
             }
           ),
-          /* @__PURE__ */ jsxDEV("feBlend", { in: "turbulence", in2: "turbulence2", mode: "multiply", result: "blended_turbulence" }, void 0, false, {
-            fileName: "<stdin>",
-            lineNumber: 79,
-            columnNumber: 13
-          }),
-          /* @__PURE__ */ jsxDEV("feDisplacementMap", { in: "SourceGraphic", in2: "blended_turbulence", scale: 70 + Math.sin(frame / 30) * 25, xChannelSelector: "R", yChannelSelector: "G", result: "displaced" }, void 0, false, {
+          /* @__PURE__ */ jsxDEV("feDisplacementMap", { in: "SourceGraphic", in2: "turbulence", scale: 60 + Math.sin(frame / 40) * 20, xChannelSelector: "R", yChannelSelector: "G", result: "displaced" }, void 0, false, {
             fileName: "<stdin>",
             lineNumber: 81,
             columnNumber: 13
           }),
-          /* @__PURE__ */ jsxDEV("feGaussianBlur", { in: "displaced", stdDeviation: "3", result: "blurred" }, void 0, false, {
-            fileName: "<stdin>",
-            lineNumber: 82,
-            columnNumber: 13
-          }),
           /* @__PURE__ */ jsxDEV(
-            "feColorMatrix",
+            "feSpecularLighting",
             {
-              in: "blurred",
-              type: "matrix",
-              values: `
-                ${r1} 0 0 0 0
-                0 ${g2} 0 ${g3} 0
-                0 0 ${b3} 0 0
-                0 ${r2} 0 1 0`
+              in: "fine_turbulence",
+              surfaceScale: "15",
+              specularConstant: "1.2",
+              specularExponent: "25",
+              lightingColor: "#aaccff",
+              result: "specular",
+              children: /* @__PURE__ */ jsxDEV("feDistantLight", { azimuth: lightAzimuth, elevation: lightElevation }, void 0, false, {
+                fileName: "<stdin>",
+                lineNumber: 92,
+                columnNumber: 15
+              })
             },
             void 0,
             false,
             {
               fileName: "<stdin>",
-              lineNumber: 83,
+              lineNumber: 84,
+              columnNumber: 13
+            }
+          ),
+          /* @__PURE__ */ jsxDEV("feComposite", { in: "specular", in2: "displaced", operator: "in", result: "lit" }, void 0, false, {
+            fileName: "<stdin>",
+            lineNumber: 96,
+            columnNumber: 13
+          }),
+          /* @__PURE__ */ jsxDEV("feBlend", { in: "displaced", in2: "lit", mode: "screen", result: "blended_water" }, void 0, false, {
+            fileName: "<stdin>",
+            lineNumber: 99,
+            columnNumber: 13
+          }),
+          /* @__PURE__ */ jsxDEV(
+            "feColorMatrix",
+            {
+              in: "blended_water",
+              type: "matrix",
+              values: `
+                ${r1} 0 0 0 0
+                0 ${g2} 0 0 0
+                0 0 ${b3} 0 0
+                0 0 0 1 0`
+            },
+            void 0,
+            false,
+            {
+              fileName: "<stdin>",
+              lineNumber: 102,
               columnNumber: 13
             }
           )
         ] }, void 0, true, {
           fileName: "<stdin>",
-          lineNumber: 64,
+          lineNumber: 62,
           columnNumber: 11
         }) }, void 0, false, {
           fileName: "<stdin>",
-          lineNumber: 63,
+          lineNumber: 61,
           columnNumber: 9
         }),
-        /* @__PURE__ */ jsxDEV("rect", { width: "100%", height: "100%", filter: "url(#shader-water)", fill: "rgb(10,20,40)" }, void 0, false, {
+        /* @__PURE__ */ jsxDEV("rect", { width: "100%", height: "100%", filter: "url(#shader-water-detailed)", fill: "rgb(10,20,40)" }, void 0, false, {
           fileName: "<stdin>",
-          lineNumber: 94,
+          lineNumber: 113,
           columnNumber: 9
         })
       ]
@@ -146,12 +167,12 @@ const BackgroundShader = () => {
     true,
     {
       fileName: "<stdin>",
-      lineNumber: 57,
+      lineNumber: 55,
       columnNumber: 7
     }
   ) }, void 0, false, {
     fileName: "<stdin>",
-    lineNumber: 56,
+    lineNumber: 54,
     columnNumber: 5
   });
 };
@@ -197,7 +218,7 @@ const AudioVisualizer = ({ audioSrc }) => {
         false,
         {
           fileName: "<stdin>",
-          lineNumber: 135,
+          lineNumber: 154,
           columnNumber: 7
         }
       )
@@ -213,11 +234,11 @@ const AudioVisualizer = ({ audioSrc }) => {
       },
       children: /* @__PURE__ */ jsxDEV("svg", { width, height, style: { transform: `rotate(${frame / 5}deg)` }, children: /* @__PURE__ */ jsxDEV("g", { style: { filter: "drop-shadow(0 0 10px rgba(255,255,255,0.5))" }, children: bars }, void 0, false, {
         fileName: "<stdin>",
-        lineNumber: 157,
+        lineNumber: 176,
         columnNumber: 11
       }) }, void 0, false, {
         fileName: "<stdin>",
-        lineNumber: 156,
+        lineNumber: 175,
         columnNumber: 4
       })
     },
@@ -225,7 +246,7 @@ const AudioVisualizer = ({ audioSrc }) => {
     false,
     {
       fileName: "<stdin>",
-      lineNumber: 149,
+      lineNumber: 168,
       columnNumber: 3
     }
   );
@@ -252,21 +273,21 @@ const ImageSlide = ({ word, imageSrc }) => {
       /* @__PURE__ */ jsxDEV("defs", { children: /* @__PURE__ */ jsxDEV("filter", { id: `image-shader-${word}`, children: [
         /* @__PURE__ */ jsxDEV("feTurbulence", { type: "fractalNoise", baseFrequency: turbulence, numOctaves: "2", seed: word.length, result: "turbulence" }, void 0, false, {
           fileName: "<stdin>",
-          lineNumber: 190,
+          lineNumber: 209,
           columnNumber: 13
         }),
         /* @__PURE__ */ jsxDEV("feDisplacementMap", { in: "SourceGraphic", in2: "turbulence", scale: 15 + Math.sin(frame / 15) * 5, xChannelSelector: "R", yChannelSelector: "G" }, void 0, false, {
           fileName: "<stdin>",
-          lineNumber: 191,
+          lineNumber: 210,
           columnNumber: 13
         })
       ] }, void 0, true, {
         fileName: "<stdin>",
-        lineNumber: 189,
+        lineNumber: 208,
         columnNumber: 11
       }) }, void 0, false, {
         fileName: "<stdin>",
-        lineNumber: 188,
+        lineNumber: 207,
         columnNumber: 9
       }),
       /* @__PURE__ */ jsxDEV(
@@ -285,13 +306,13 @@ const ImageSlide = ({ word, imageSrc }) => {
         false,
         {
           fileName: "<stdin>",
-          lineNumber: 194,
+          lineNumber: 213,
           columnNumber: 9
         }
       )
     ] }, void 0, true, {
       fileName: "<stdin>",
-      lineNumber: 187,
+      lineNumber: 206,
       columnNumber: 7
     }),
     /* @__PURE__ */ jsxDEV(
@@ -305,7 +326,7 @@ const ImageSlide = ({ word, imageSrc }) => {
       false,
       {
         fileName: "<stdin>",
-        lineNumber: 205,
+        lineNumber: 224,
         columnNumber: 7
       }
     ),
@@ -335,7 +356,7 @@ const ImageSlide = ({ word, imageSrc }) => {
           false,
           {
             fileName: "<stdin>",
-            lineNumber: 217,
+            lineNumber: 236,
             columnNumber: 9
           }
         )
@@ -344,13 +365,13 @@ const ImageSlide = ({ word, imageSrc }) => {
       false,
       {
         fileName: "<stdin>",
-        lineNumber: 210,
+        lineNumber: 229,
         columnNumber: 7
       }
     )
   ] }, void 0, true, {
     fileName: "<stdin>",
-    lineNumber: 186,
+    lineNumber: 205,
     columnNumber: 5
   });
 };
@@ -393,7 +414,7 @@ const FloatingWord = ({ word, delay, duration, position }) => {
     false,
     {
       fileName: "<stdin>",
-      lineNumber: 259,
+      lineNumber: 278,
       columnNumber: 5
     }
   );
@@ -433,7 +454,7 @@ const KeyboardKey = ({ char, delay }) => {
     false,
     {
       fileName: "<stdin>",
-      lineNumber: 295,
+      lineNumber: 314,
       columnNumber: 5
     }
   );
@@ -465,21 +486,21 @@ const MusicVideo = () => {
   return /* @__PURE__ */ jsxDEV(AbsoluteFill, { style: { backgroundColor: bgColor }, children: [
     /* @__PURE__ */ jsxDEV(Audio, { src: audioSrc }, void 0, false, {
       fileName: "<stdin>",
-      lineNumber: 347,
+      lineNumber: 366,
       columnNumber: 7
     }),
     /* @__PURE__ */ jsxDEV(BackgroundShader, {}, void 0, false, {
       fileName: "<stdin>",
-      lineNumber: 348,
+      lineNumber: 367,
       columnNumber: 7
     }),
     /* @__PURE__ */ jsxDEV(Sequence, { from: 0, durationInFrames: 360, children: /* @__PURE__ */ jsxDEV(AudioVisualizer, { audioSrc }, void 0, false, {
       fileName: "<stdin>",
-      lineNumber: 352,
+      lineNumber: 371,
       columnNumber: 9
     }) }, void 0, false, {
       fileName: "<stdin>",
-      lineNumber: 351,
+      lineNumber: 370,
       columnNumber: 7
     }),
     /* @__PURE__ */ jsxDEV(Sequence, { from: 0, durationInFrames: 180, children: /* @__PURE__ */ jsxDEV(
@@ -496,7 +517,7 @@ const MusicVideo = () => {
         },
         children: /* @__PURE__ */ jsxDEV(TypedText, { text: "JUST TYPE", startFrame: 30, speed: 3 }, void 0, false, {
           fileName: "<stdin>",
-          lineNumber: 367,
+          lineNumber: 386,
           columnNumber: 11
         })
       },
@@ -504,12 +525,12 @@ const MusicVideo = () => {
       false,
       {
         fileName: "<stdin>",
-        lineNumber: 356,
+        lineNumber: 375,
         columnNumber: 9
       }
     ) }, void 0, false, {
       fileName: "<stdin>",
-      lineNumber: 355,
+      lineNumber: 374,
       columnNumber: 7
     }),
     /* @__PURE__ */ jsxDEV(Sequence, { from: 180, durationInFrames: 180, children: /* @__PURE__ */ jsxDEV(
@@ -526,7 +547,7 @@ const MusicVideo = () => {
         },
         children: /* @__PURE__ */ jsxDEV(TypedText, { text: "WHAT YOU WANT", startFrame: 0, speed: 3 }, void 0, false, {
           fileName: "<stdin>",
-          lineNumber: 383,
+          lineNumber: 402,
           columnNumber: 11
         })
       },
@@ -534,22 +555,22 @@ const MusicVideo = () => {
       false,
       {
         fileName: "<stdin>",
-        lineNumber: 372,
+        lineNumber: 391,
         columnNumber: 9
       }
     ) }, void 0, false, {
       fileName: "<stdin>",
-      lineNumber: 371,
+      lineNumber: 390,
       columnNumber: 7
     }),
     /* @__PURE__ */ jsxDEV(Sequence, { from: 360, durationInFrames: 900, children: /* @__PURE__ */ jsxDEV(TransitionSeries, { children: words.map((item, i) => /* @__PURE__ */ jsxDEV(React.Fragment, { children: [
       /* @__PURE__ */ jsxDEV(TransitionSeries.Sequence, { durationInFrames: 90, children: /* @__PURE__ */ jsxDEV(ImageSlide, { word: item.word, imageSrc: item.src }, void 0, false, {
         fileName: "<stdin>",
-        lineNumber: 393,
+        lineNumber: 412,
         columnNumber: 17
       }) }, void 0, false, {
         fileName: "<stdin>",
-        lineNumber: 392,
+        lineNumber: 411,
         columnNumber: 15
       }),
       i < words.length - 1 && /* @__PURE__ */ jsxDEV(
@@ -562,21 +583,21 @@ const MusicVideo = () => {
         false,
         {
           fileName: "<stdin>",
-          lineNumber: 396,
+          lineNumber: 415,
           columnNumber: 17
         }
       )
     ] }, i, true, {
       fileName: "<stdin>",
-      lineNumber: 391,
+      lineNumber: 410,
       columnNumber: 13
     })) }, void 0, false, {
       fileName: "<stdin>",
-      lineNumber: 389,
+      lineNumber: 408,
       columnNumber: 9
     }) }, void 0, false, {
       fileName: "<stdin>",
-      lineNumber: 388,
+      lineNumber: 407,
       columnNumber: 7
     }),
     /* @__PURE__ */ jsxDEV(Sequence, { from: 360, durationInFrames: 900, children: /* @__PURE__ */ jsxDEV(AbsoluteFill, { children: words.map((item, i) => /* @__PURE__ */ jsxDEV(
@@ -591,16 +612,16 @@ const MusicVideo = () => {
       false,
       {
         fileName: "<stdin>",
-        lineNumber: 410,
+        lineNumber: 429,
         columnNumber: 13
       }
     )) }, void 0, false, {
       fileName: "<stdin>",
-      lineNumber: 408,
+      lineNumber: 427,
       columnNumber: 9
     }) }, void 0, false, {
       fileName: "<stdin>",
-      lineNumber: 407,
+      lineNumber: 426,
       columnNumber: 7
     }),
     /* @__PURE__ */ jsxDEV(Sequence, { from: 1260, durationInFrames: 600, children: /* @__PURE__ */ jsxDEV(
@@ -615,7 +636,7 @@ const MusicVideo = () => {
         },
         children: ["W", "E", "B", "S", "I", "M"].map((char, i) => /* @__PURE__ */ jsxDEV(KeyboardKey, { char, delay: i * 15 }, i, false, {
           fileName: "<stdin>",
-          lineNumber: 433,
+          lineNumber: 452,
           columnNumber: 13
         }))
       },
@@ -623,12 +644,12 @@ const MusicVideo = () => {
       false,
       {
         fileName: "<stdin>",
-        lineNumber: 423,
+        lineNumber: 442,
         columnNumber: 9
       }
     ) }, void 0, false, {
       fileName: "<stdin>",
-      lineNumber: 422,
+      lineNumber: 441,
       columnNumber: 7
     }),
     /* @__PURE__ */ jsxDEV(Sequence, { from: 1860, durationInFrames: 600, children: /* @__PURE__ */ jsxDEV(
@@ -647,25 +668,25 @@ const MusicVideo = () => {
         children: /* @__PURE__ */ jsxDEV("div", { children: [
           /* @__PURE__ */ jsxDEV("div", { style: { marginBottom: "2rem" }, children: /* @__PURE__ */ jsxDEV(TypedText, { text: "AI UNDERSTANDS", startFrame: 0, speed: 2 }, void 0, false, {
             fileName: "<stdin>",
-            lineNumber: 454,
+            lineNumber: 473,
             columnNumber: 15
           }) }, void 0, false, {
             fileName: "<stdin>",
-            lineNumber: 453,
+            lineNumber: 472,
             columnNumber: 13
           }),
           /* @__PURE__ */ jsxDEV("div", { style: { fontSize: "2rem", opacity: 0.8 }, children: /* @__PURE__ */ jsxDEV(TypedText, { text: "YOUR VISION", startFrame: 100, speed: 2 }, void 0, false, {
             fileName: "<stdin>",
-            lineNumber: 457,
+            lineNumber: 476,
             columnNumber: 15
           }) }, void 0, false, {
             fileName: "<stdin>",
-            lineNumber: 456,
+            lineNumber: 475,
             columnNumber: 13
           })
         ] }, void 0, true, {
           fileName: "<stdin>",
-          lineNumber: 452,
+          lineNumber: 471,
           columnNumber: 11
         })
       },
@@ -673,12 +694,12 @@ const MusicVideo = () => {
       false,
       {
         fileName: "<stdin>",
-        lineNumber: 440,
+        lineNumber: 459,
         columnNumber: 9
       }
     ) }, void 0, false, {
       fileName: "<stdin>",
-      lineNumber: 439,
+      lineNumber: 458,
       columnNumber: 7
     }),
     /* @__PURE__ */ jsxDEV(Sequence, { from: 2460, durationInFrames: 540, children: /* @__PURE__ */ jsxDEV(
@@ -698,29 +719,29 @@ const MusicVideo = () => {
         children: [
           /* @__PURE__ */ jsxDEV("div", { children: /* @__PURE__ */ jsxDEV(TypedText, { text: "NO LIMITS", startFrame: 0, speed: 3 }, void 0, false, {
             fileName: "<stdin>",
-            lineNumber: 479,
+            lineNumber: 498,
             columnNumber: 13
           }) }, void 0, false, {
             fileName: "<stdin>",
-            lineNumber: 478,
+            lineNumber: 497,
             columnNumber: 11
           }),
           /* @__PURE__ */ jsxDEV("div", { style: { fontSize: "2rem" }, children: /* @__PURE__ */ jsxDEV(TypedText, { text: "NO BOUNDARIES", startFrame: 60, speed: 2 }, void 0, false, {
             fileName: "<stdin>",
-            lineNumber: 482,
+            lineNumber: 501,
             columnNumber: 13
           }) }, void 0, false, {
             fileName: "<stdin>",
-            lineNumber: 481,
+            lineNumber: 500,
             columnNumber: 11
           }),
           /* @__PURE__ */ jsxDEV("div", { style: { fontSize: "2.5rem" }, children: /* @__PURE__ */ jsxDEV(TypedText, { text: "JUST TYPE", startFrame: 140, speed: 2 }, void 0, false, {
             fileName: "<stdin>",
-            lineNumber: 485,
+            lineNumber: 504,
             columnNumber: 13
           }) }, void 0, false, {
             fileName: "<stdin>",
-            lineNumber: 484,
+            lineNumber: 503,
             columnNumber: 11
           })
         ]
@@ -729,12 +750,12 @@ const MusicVideo = () => {
       true,
       {
         fileName: "<stdin>",
-        lineNumber: 465,
+        lineNumber: 484,
         columnNumber: 9
       }
     ) }, void 0, false, {
       fileName: "<stdin>",
-      lineNumber: 464,
+      lineNumber: 483,
       columnNumber: 7
     }),
     /* @__PURE__ */ jsxDEV(Sequence, { from: 3e3, durationInFrames: 600, children: /* @__PURE__ */ jsxDEV(
@@ -766,7 +787,7 @@ const MusicVideo = () => {
           false,
           {
             fileName: "<stdin>",
-            lineNumber: 503,
+            lineNumber: 522,
             columnNumber: 11
           }
         )
@@ -775,17 +796,17 @@ const MusicVideo = () => {
       false,
       {
         fileName: "<stdin>",
-        lineNumber: 492,
+        lineNumber: 511,
         columnNumber: 9
       }
     ) }, void 0, false, {
       fileName: "<stdin>",
-      lineNumber: 491,
+      lineNumber: 510,
       columnNumber: 7
     })
   ] }, void 0, true, {
     fileName: "<stdin>",
-    lineNumber: 346,
+    lineNumber: 365,
     columnNumber: 5
   });
 };
