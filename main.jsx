@@ -14,7 +14,6 @@ createRoot(document.getElementById("app")).render(
       compositionHeight: 960,
       loop: true,
       controls: true,
-      autoPlay: true,
       style: { width: "100%", height: "100%" }
     },
     void 0,
