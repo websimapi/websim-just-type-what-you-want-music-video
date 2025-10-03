@@ -9,9 +9,9 @@ import {
   spring,
   Sequence,
   random,
-  Img,
-  useAudioData
+  Img
 } from "remotion";
+import { useAudioData } from "@remotion/media-utils";
 import {
   TransitionSeries,
   linearTiming
